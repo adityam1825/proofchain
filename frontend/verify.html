@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify Donation – ProofChain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── TOKENS ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:       #1db96e;
+      --green-dark:  #15934f;
+      --green-light: #f0fdf4;
+      --green-glow:  rgba(29,185,110,0.15);
+      --red:         #ef4444;
+      --red-light:   #fef2f2;
+      --ink:         #0d1117;
+      --ink-soft:    #1e2630;
+      --muted:       #6b7a8d;
+      --muted-light: #9aaab8;
+      --surface:     #ffffff;
+      --surface-alt: #f5f8f6;
+      --border:      #e2e8e4;
+      --radius-sm:   8px;
+      --radius-md:   14px;
+      --radius-lg:   20px;
+      --shadow-card: 0 2px 16px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04);
+      --shadow-hover:0 10px 32px rgba(0,0,0,0.10);
+      --font-display:'Syne', sans-serif;
+      --font-body:   'DM Sans', sans-serif;
+      --ease:        cubic-bezier(0.4,0,0.2,1);
+      --transition:  0.22s var(--ease);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--surface-alt);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── SKIP LINK ──────────────────────────────────────────── */
+    .skip-link {
+      position: absolute; top: -999px; left: 16px;
+      background: var(--green); color: #fff;
+      padding: 8px 16px; border-radius: var(--radius-sm);
+      font-family: var(--font-display); font-weight: 600;
+      z-index: 9999; text-decoration: none;
+      transition: top var(--transition);
+    }
+    .skip-link:focus { top: 16px; }
+
+    /* ─── HEADER ─────────────────────────────────────────────── */
+    .header {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 clamp(20px, 5vw, 56px);
+      height: 68px;
+      background: rgba(255,255,255,0.93);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      cursor: pointer; text-decoration: none;
+    }
+    .logo-mark {
+      width: 36px; height: 36px; background: var(--green);
+      border-radius: 10px; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .logo-text {
+      font-family: var(--font-display);
+      font-size: 1.3rem; font-weight: 800;
+      letter-spacing: -0.03em; color: var(--ink);
+    }
+    .logo-text span { color: var(--green); }
+
+    .nav { display: flex; gap: 6px; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-body); font-size: 0.875rem; font-weight: 500;
+      border: none; border-radius: var(--radius-sm);
+      padding: 8px 16px; cursor: pointer;
+      transition: background var(--transition), color var(--transition),
+                  transform var(--transition), box-shadow var(--transition);
+    }
+    .btn:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+    .btn-ghost { background: transparent; color: var(--muted); }
+    .btn-ghost:hover { background: var(--surface-alt); color: var(--ink); }
+
+    .btn-primary {
+      background: var(--green); color: #fff;
+      box-shadow: 0 2px 8px rgba(29,185,110,0.3);
+    }
+    .btn-primary:hover {
+      background: var(--green-dark); transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(29,185,110,0.4);
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    /* ─── PAGE LAYOUT ────────────────────────────────────────── */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: clamp(40px, 7vw, 80px) clamp(20px, 5vw, 40px);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 620px;
+    }
+
+    /* ─── PAGE TITLE ─────────────────────────────────────────── */
+    .page-header {
+      margin-bottom: 32px;
+    }
+
+    .page-label {
+      display: inline-block;
+      font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--green); margin-bottom: 8px;
+    }
+
+    .page-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 800; letter-spacing: -0.04em;
+      color: var(--ink); line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    .page-desc {
+      font-size: 0.95rem; color: var(--muted);
+      font-weight: 300; line-height: 1.65;
+    }
+
+    /* ─── CARD ───────────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(24px, 4vw, 36px);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* ─── FORM ───────────────────────────────────────────────── */
+    .field { display: flex; flex-direction: column; gap: 7px; }
+
+    .field label {
+      font-size: 0.82rem; font-weight: 600;
+      color: var(--ink-soft); letter-spacing: 0.01em;
+    }
+
+    .input-wrap { position: relative; }
+
+    .input-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 1rem; pointer-events: none;
+      color: var(--muted-light);
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px 12px 40px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: var(--surface);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    input::placeholder { color: var(--muted-light); }
+    input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px var(--green-glow);
+    }
+
+    .btn-verify {
+      width: 100%; margin-top: 16px;
+      background: var(--green); color: #fff;
+      font-size: 0.95rem; font-weight: 600;
+      padding: 13px;
+      border-radius: var(--radius-md);
+      border: none; cursor: pointer;
+      box-shadow: 0 2px 10px rgba(29,185,110,0.3);
+      transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-verify:hover {
+      background: var(--green-dark); transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(29,185,110,0.4);
+    }
+    .btn-verify:active { transform: translateY(0); }
+    .btn-verify:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .btn-verify:disabled {
+      opacity: 0.65; cursor: not-allowed; transform: none;
+    }
+
+    /* spinner */
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── RESULT AREA ────────────────────────────────────────── */
+    #result { margin-top: 24px; }
+
+    /* error state */
+    .result-error {
+      display: flex; align-items: flex-start; gap: 14px;
+      background: var(--red-light);
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      animation: fadeUp 0.3s ease both;
+    }
+    .result-error .err-icon { font-size: 1.25rem; flex-shrink: 0; margin-top: 1px; }
+    .result-error p { font-size: 0.88rem; color: #b91c1c; line-height: 1.5; }
+    .result-error strong { display: block; margin-bottom: 2px; font-weight: 600; }
+
+    /* success state */
+    .result-success {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      animation: fadeUp 0.35s ease both;
+    }
+
+    .result-success-header {
+      background: linear-gradient(130deg, #0f7a44, var(--green));
+      padding: 22px 24px;
+      display: flex; align-items: center; gap: 14px;
+    }
+
+    .verified-badge {
+      width: 44px; height: 44px; flex-shrink: 0;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%; display: grid; place-items: center;
+      font-size: 1.3rem;
+    }
+
+    .result-success-header h3 {
+      font-family: var(--font-display);
+      font-size: 1.1rem; font-weight: 800;
+      letter-spacing: -0.02em; color: #fff;
+    }
+    .result-success-header p {
+      font-size: 0.78rem; color: rgba(255,255,255,0.75);
+      margin-top: 2px;
+    }
+
+    .result-body {
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 20px;
+    }
+
+    .result-field { display: flex; flex-direction: column; gap: 3px; }
+
+    .result-field.full { grid-column: 1 / -1; }
+
+    .result-field .rf-label {
+      font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--muted-light);
+    }
+
+    .result-field .rf-value {
+      font-size: 0.92rem; font-weight: 500; color: var(--ink);
+      word-break: break-all; line-height: 1.4;
+    }
+
+    .result-field .rf-value.mono {
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem; color: var(--muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+    }
+
+    .result-field .rf-value.amount {
+      font-family: var(--font-display);
+      font-size: 1.3rem; font-weight: 800;
+      letter-spacing: -0.03em; color: var(--green-dark);
+    }
+
+    .result-divider {
+      height: 1px; background: var(--border);
+      margin: 0 24px;
+    }
+
+    .result-footer {
+      padding: 16px 24px;
+      display: flex; justify-content: flex-end;
+    }
+
+    /* fade-up */
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(12px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* ─── TIPS ───────────────────────────────────────────────── */
+    .tips {
+      margin-top: 20px;
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 0.8rem; color: var(--muted);
+      line-height: 1.55;
+    }
+    .tips-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+    /* ─── FOOTER ─────────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 24px 20px;
+      background: var(--ink);
+      color: rgba(255,255,255,0.4);
+      font-size: 0.82rem;
+    }
+    footer strong { color: rgba(255,255,255,0.72); font-weight: 500; }
+    .footer-dot { color: var(--green); margin: 0 8px; }
+
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+    @media (max-width: 480px) {
+      .result-body { grid-template-columns: 1fr; }
+      .result-field.full { grid-column: unset; }
+      .nav .btn-ghost { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- ── HEADER ─────────────────────────────────────────────── -->
+  <header class="header" role="banner">
+    <div class="logo" onclick="location.href='index.html'" role="link" tabindex="0"
+         aria-label="ProofChain home" onkeydown="if(event.key==='Enter')location.href='index.html'">
+      <div class="logo-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="2"  y="9" width="4" height="4" rx="1" fill="white" opacity="0.9"/>
+          <rect x="8"  y="6" width="4" height="7" rx="1" fill="white"/>
+          <rect x="14" y="3" width="4" height="10" rx="1" fill="white" opacity="0.7"/>
+          <path d="M4 11 L10 9.5 L16 7" stroke="rgba(255,255,255,0.5)" stroke-width="1" stroke-dasharray="2 2"/>
+        </svg>
+      </div>
+      <span class="logo-text">Proof<span>Chain</span></span>
+    </div>
+
+    <nav class="nav" aria-label="Main navigation">
+      <button class="btn btn-ghost" onclick="location.href='index.html'">Dashboard</button>
+      <button class="btn btn-ghost" onclick="location.href='reports.html'">Reports</button>
+      <button class="btn btn-primary" onclick="location.href='donate.html'" aria-label="Make a donation">Donate</button>
+    </nav>
+  </header>
+
+  <!-- ── MAIN ───────────────────────────────────────────────── -->
+  <main id="main-content">
+    <div class="container">
+
+      <!-- Page title -->
+      <div class="page-header">
+        <span class="page-label">On-Chain Lookup</span>
+        <h1 class="page-title">Verify Your Donation</h1>
+        <p class="page-desc">Enter your donation ID to instantly verify the transaction and view its blockchain proof.</p>
+      </div>
+
+      <!-- Form card -->
+      <div class="card" role="region" aria-labelledby="form-title">
+        <h2 id="form-title" class="visually-hidden">Donation verification form</h2>
+
+        <div class="field">
+          <label for="donationId">Donation ID</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">🔎</span>
+            <input
+              id="donationId"
+              type="text"
+              placeholder="e.g. PC-20260315-00421"
+              autocomplete="off"
+              spellcheck="false"
+              aria-describedby="id-hint"
+            />
+          </div>
+          <p id="id-hint" style="font-size:0.75rem;color:var(--muted-light);margin-top:2px;">
+            Find your ID in your donation confirmation email.
+          </p>
+        </div>
+
+        <button
+          class="btn-verify"
+          onclick="verifyDonation()"
+          aria-label="Verify donation"
+          id="verifyBtn"
+        >
+          <span class="spinner" id="spinner" aria-hidden="true"></span>
+          <span id="btnLabel">Verify Donation</span>
+        </button>
+
+        <!-- Result injected here -->
+        <div id="result" aria-live="polite" aria-atomic="true"></div>
+      </div>
+
+      <!-- Tip -->
+      <div class="tips" role="note">
+        <span class="tips-icon" aria-hidden="true">💡</span>
+        <span>Every ProofChain donation is anchored on-chain with a unique hash. Verification is instant and tamper-proof.</span>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ── FOOTER ─────────────────────────────────────────────── -->
+  <footer role="contentinfo">
+    <p>
+      <strong>ProofChain</strong>
+      <span class="footer-dot" aria-hidden="true">●</span>
+      Transparent Donation Network
+      <span class="footer-dot" aria-hidden="true">●</span>
+      © 2026
+    </p>
+  </footer>
+
+  <!-- ── SCRIPT (logic unchanged) ──────────────────────────── -->
+  <script>
+    /* allow Enter key to trigger verify */
+    document.getElementById("donationId").addEventListener("keydown", e => {
+      if (e.key === "Enter") verifyDonation();
+    });
+
+    async function verifyDonation() {
+      const id        = document.getElementById("donationId").value.trim();
+      const container = document.getElementById("result");
+      const btn       = document.getElementById("verifyBtn");
+      const spinner   = document.getElementById("spinner");
+      const btnLabel  = document.getElementById("btnLabel");
+
+      if (!id) {
+        container.innerHTML = `
+          <div class="result-error" role="alert">
+            <span class="err-icon">⚠️</span>
+            <p><strong>No ID entered</strong>Please enter a donation ID before verifying.</p>
+          </div>`;
+        document.getElementById("donationId").focus();
+        return;
+      }
+
+      /* loading state */
+      btn.disabled = true;
+      spinner.style.display = "block";
+      btnLabel.textContent = "Verifying…";
+      container.innerHTML = "";
+
+      try {
+        const res  = await fetch(`http://localhost:5000/api/track/${id}`);
+        const data = await res.json();
+
+        if (data.message) {
+          container.innerHTML = `
+            <div class="result-error" role="alert">
+              <span class="err-icon">❌</span>
+              <p><strong>Not Found</strong>${data.message}</p>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = `
+          <div class="result-success" role="region" aria-labelledby="verified-title">
+            <div class="result-success-header">
+              <div class="verified-badge" aria-hidden="true">✅</div>
+              <div>
+                <h3 id="verified-title">Donation Verified</h3>
+                <p>This transaction is confirmed on-chain</p>
+              </div>
+            </div>
+
+            <div class="result-body">
+              <div class="result-field">
+                <span class="rf-label">Donation ID</span>
+                <span class="rf-value">${data.donationId}</span>
+              </div>
+              <div class="result-field">
+                <span class="rf-label">Amount</span>
+                <span class="rf-value amount">₹${Number(data.amount).toLocaleString('en-IN')}</span>
+              </div>
+              <div class="result-field">
+                <span class="rf-label">NGO</span>
+                <span class="rf-value">${data.ngo}</span>
+              </div>
+              <div class="result-field">
+                <span class="rf-label">Category</span>
+                <span class="rf-value">${data.category}</span>
+              </div>
+              <div class="result-field">
+                <span class="rf-label">Timestamp</span>
+                <span class="rf-value">${data.timestamp}</span>
+              </div>
+              ${data.blockchainHash ? `
+              <div class="result-field full">
+                <span class="rf-label">Blockchain Hash</span>
+                <span class="rf-value mono">${data.blockchainHash}</span>
+              </div>` : ''}
+            </div>
+
+            <div class="result-divider"></div>
+            <div class="result-footer">
+              <button class="btn btn-ghost" onclick="window.print()" aria-label="Print verification">
+                🖨️ Print
+              </button>
+            </div>
+          </div>`;
+
+      } catch (err) {
+        container.innerHTML = `
+          <div class="result-error" role="alert">
+            <span class="err-icon">⚠️</span>
+            <p><strong>Connection Error</strong>Could not reach the server. Please check your connection and try again.</p>
+          </div>`;
+      } finally {
+        btn.disabled = false;
+        spinner.style.display = "none";
+        btnLabel.textContent = "Verify Donation";
+      }
+    }
+  </script>
+
+  <style>
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+  </style>
+</body>
+</html>

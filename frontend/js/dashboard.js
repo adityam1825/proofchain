@@ -1,14 +1,12 @@
 async function loadStats(){
 
-  const response = await fetch("http://localhost:5000/api/stats");
+const res = await fetch("http://localhost:5000/api/stats");
+const data = await res.json();
 
-  const data = await response.json();
-
-  document.getElementById("totalDonations").innerText =
-  "₹" + data.totalDonations;
-
-  document.getElementById("totalTransactions").innerText =
-  data.totalTransactions;
+document.getElementById("stats").innerHTML = `
+<p>Total Donations: ₹${data.totalDonations}</p>
+<p>Total Transactions: ${data.totalTransactions}</p>
+`;
 
 }
 

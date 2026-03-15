@@ -1,35 +1,693 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-<title>ProofChain Dashboard</title>
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProofChain – Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── RESET & TOKENS ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:        #1db96e;
+      --green-dark:   #15934f;
+      --green-light:  #f0fdf4;
+      --green-glow:   rgba(29,185,110,0.15);
+      --ink:          #0d1117;
+      --ink-soft:     #1e2630;
+      --muted:        #6b7a8d;
+      --muted-light:  #9aaab8;
+      --surface:      #ffffff;
+      --surface-alt:  #f5f8f6;
+      --border:       #e2e8e4;
+      --radius-sm:    8px;
+      --radius-md:    14px;
+      --radius-lg:    20px;
+      --shadow-sm:    0 1px 4px rgba(0,0,0,0.06);
+      --shadow-card:  0 2px 12px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.04);
+      --shadow-hover: 0 10px 28px rgba(0,0,0,0.10);
+      --font-display: 'Syne', sans-serif;
+      --font-body:    'DM Sans', sans-serif;
+      --ease:         cubic-bezier(0.4, 0, 0.2, 1);
+      --transition:   0.22s var(--ease);
+      --page-px:      clamp(20px, 5vw, 56px);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--surface-alt);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── SKIP LINK ──────────────────────────────────────────── */
+    .skip-link {
+      position: absolute;
+      top: -999px; left: 16px;
+      background: var(--green); color: #fff;
+      padding: 8px 16px; border-radius: var(--radius-sm);
+      font-family: var(--font-display); font-weight: 600;
+      z-index: 9999; text-decoration: none;
+      transition: top var(--transition);
+    }
+    .skip-link:focus { top: 16px; }
+
+    /* ─── HEADER ─────────────────────────────────────────────── */
+    .header {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 var(--page-px);
+      height: 68px;
+      background: rgba(255,255,255,0.93);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; cursor: pointer;
+    }
+
+    .logo-mark {
+      width: 36px; height: 36px;
+      background: var(--green); border-radius: 10px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+
+    .logo-text {
+      font-family: var(--font-display);
+      font-size: 1.3rem; font-weight: 800;
+      letter-spacing: -0.03em; color: var(--ink);
+    }
+    .logo-text span { color: var(--green); }
+
+    .nav {
+      display: flex; gap: 6px; align-items: center;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-body); font-size: 0.875rem; font-weight: 500;
+      border: none; border-radius: var(--radius-sm);
+      padding: 8px 16px; cursor: pointer; text-decoration: none;
+      transition: background var(--transition), color var(--transition),
+                  transform var(--transition), box-shadow var(--transition);
+    }
+    .btn:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+    .btn-ghost { background: transparent; color: var(--muted); }
+    .btn-ghost:hover { background: var(--surface-alt); color: var(--ink); }
+
+    .btn-primary {
+      background: var(--green); color: #fff;
+      box-shadow: 0 2px 8px rgba(29,185,110,0.3);
+    }
+    .btn-primary:hover {
+      background: var(--green-dark); transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(29,185,110,0.4);
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-outline {
+      background: transparent; color: var(--green);
+      border: 1.5px solid var(--green);
+    }
+    .btn-outline:hover { background: var(--green-glow); }
+
+    /* ─── HERO ───────────────────────────────────────────────── */
+    .hero {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, #0f7a44 0%, var(--green) 55%, #3de891 100%);
+      color: #fff;
+      text-align: center;
+      padding: clamp(56px, 9vw, 100px) var(--page-px);
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(circle at 15% 50%, rgba(255,255,255,0.07) 0%, transparent 50%),
+        radial-gradient(circle at 85% 20%, rgba(255,255,255,0.09) 0%, transparent 40%);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    .hero-inner { position: relative; z-index: 1; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff; font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.07em; text-transform: uppercase;
+      padding: 5px 14px; border-radius: 99px;
+      margin-bottom: 20px; backdrop-filter: blur(4px);
+    }
+    .badge-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: #7fffc4;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:0.4; transform:scale(1.5); }
+    }
+
+    .hero h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 4vw, 2.8rem);
+      font-weight: 800; letter-spacing: -0.04em; line-height: 1.1;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      font-size: 1.05rem; font-weight: 300; opacity: 0.88;
+      margin-bottom: 28px;
+    }
+
+    .hero .btn-hero {
+      background: #fff; color: var(--green-dark);
+      font-weight: 600; font-size: 0.95rem;
+      padding: 12px 28px; border-radius: var(--radius-md);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    }
+    .hero .btn-hero:hover {
+      background: #f0fdf6; transform: translateY(-2px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.22);
+    }
+
+    /* fade-in */
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(20px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .hero-inner > * { animation: fadeUp 0.5s ease both; }
+    .hero-inner > *:nth-child(1) { animation-delay: 0.05s; }
+    .hero-inner > *:nth-child(2) { animation-delay: 0.13s; }
+    .hero-inner > *:nth-child(3) { animation-delay: 0.20s; }
+    .hero-inner > *:nth-child(4) { animation-delay: 0.27s; }
+
+    /* ─── PAGE WRAPPER ───────────────────────────────────────── */
+    .page-body {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 var(--page-px);
+    }
+
+    /* ─── SECTION TITLE ROW ──────────────────────────────────── */
+    .section-head {
+      display: flex; align-items: baseline;
+      justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .section-label {
+      font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--green); display: block; margin-bottom: 4px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.2rem, 2.5vw, 1.65rem);
+      font-weight: 800; letter-spacing: -0.03em; color: var(--ink);
+    }
+
+    /* ─── STATS GRID ─────────────────────────────────────────── */
+    .stats-section { padding: clamp(32px, 5vw, 56px) 0 0; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 22px;
+      box-shadow: var(--shadow-card);
+      display: flex; flex-direction: column; gap: 4px;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+
+    .stat-icon {
+      font-size: 1.5rem; margin-bottom: 8px; line-height: 1;
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      font-weight: 800; letter-spacing: -0.03em; color: var(--ink);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.8rem; color: var(--muted); font-weight: 400;
+      margin-top: 2px;
+    }
+
+    .stat-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--green-light); color: var(--green-dark);
+      font-size: 0.72rem; font-weight: 600;
+      padding: 2px 8px; border-radius: 99px; margin-top: 8px;
+      width: fit-content;
+    }
+
+    /* ─── CAMPAIGNS SECTION ──────────────────────────────────── */
+    .campaigns-section { padding: clamp(36px, 5vw, 56px) 0 0; }
+
+    .campaigns-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .campaign-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex; flex-direction: column;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .campaign-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+
+    .campaign-img-wrap {
+      position: relative; height: 168px; overflow: hidden; flex-shrink: 0;
+    }
+
+    .campaign-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.4s var(--ease);
+    }
+    .campaign-card:hover .campaign-img-wrap img { transform: scale(1.04); }
+
+    .campaign-badge {
+      position: absolute; top: 12px; left: 12px;
+      background: rgba(0,0,0,0.5); backdrop-filter: blur(6px);
+      color: #fff; font-size: 0.7rem; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 3px 10px; border-radius: 99px;
+    }
+
+    .campaign-body {
+      padding: 20px 20px 22px;
+      display: flex; flex-direction: column; flex: 1;
+    }
+
+    .campaign-body h3 {
+      font-family: var(--font-display);
+      font-size: 1rem; font-weight: 700;
+      letter-spacing: -0.02em; color: var(--ink);
+      margin-bottom: 6px; line-height: 1.3;
+    }
+
+    .campaign-body p {
+      font-size: 0.85rem; color: var(--muted);
+      line-height: 1.6; margin-bottom: 16px; flex: 1;
+    }
+
+    .campaign-meta {
+      display: flex; justify-content: space-between;
+      font-size: 0.82rem; margin-bottom: 10px;
+    }
+
+    .campaign-meta .label { color: var(--muted-light); font-weight: 400; }
+    .campaign-meta .value { color: var(--ink); font-weight: 600; }
+
+    .progress {
+      width: 100%; background: #e8f0eb;
+      border-radius: 99px; height: 7px; overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      height: 100%; background: var(--green);
+      border-radius: 99px;
+      transition: width 0.8s var(--ease);
+    }
+
+    .progress-label {
+      font-size: 0.75rem; color: var(--green-dark); font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .campaign-body .btn {
+      width: 100%; justify-content: center;
+      background: var(--green); color: #fff;
+      padding: 10px; border-radius: var(--radius-sm);
+      font-weight: 600; font-size: 0.875rem;
+      box-shadow: 0 2px 8px rgba(29,185,110,0.25);
+    }
+    .campaign-body .btn:hover {
+      background: var(--green-dark); transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(29,185,110,0.38);
+    }
+
+    /* loading skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, #e8edf0 25%, #f5f8f6 50%, #e8edf0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: var(--radius-sm);
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ─── RECENT DONATIONS ───────────────────────────────────── */
+    .recent-section { padding: clamp(36px, 5vw, 56px) 0 clamp(48px, 7vw, 80px); }
+
+    .donations-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .donation-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      display: flex; align-items: center; gap: 16px;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .donation-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+
+    .donation-avatar {
+      width: 42px; height: 42px; flex-shrink: 0;
+      background: var(--green-light); border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 1rem;
+    }
+
+    .donation-info { flex: 1; min-width: 0; }
+
+    .donation-amount {
+      font-family: var(--font-display);
+      font-size: 1rem; font-weight: 700; color: var(--green-dark);
+    }
+
+    .donation-ngo {
+      font-size: 0.85rem; font-weight: 500; color: var(--ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .donation-time {
+      font-size: 0.75rem; color: var(--muted-light); margin-top: 2px;
+    }
+
+    .donation-hash {
+      font-size: 0.68rem; color: var(--muted-light);
+      font-family: monospace; margin-top: 2px;
+    }
+
+    /* ─── EMPTY / ERROR STATE ────────────────────────────────── */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+    }
+    .empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* ─── FOOTER ─────────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 28px var(--page-px);
+      background: var(--ink);
+      color: rgba(255,255,255,0.45);
+      font-size: 0.82rem;
+    }
+    footer strong { color: rgba(255,255,255,0.75); font-weight: 500; }
+    .footer-dot { color: var(--green); margin: 0 8px; }
+
+    /* ─── FOCUS ──────────────────────────────────────────────── */
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────────── */
+    @media (max-width: 560px) {
+      .nav .btn-ghost { display: none; }
+    }
+  </style>
 </head>
 
 <body>
 
-<h1>ProofChain – Transparent Donation Network</h1>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
 
-<div class="stats">
+  <!-- ── HEADER ─────────────────────────────────────────────── -->
+  <header class="header" role="banner">
+    <div class="logo" onclick="location.href='landing.html'" role="link" tabindex="0"
+         aria-label="ProofChain home" onkeydown="if(event.key==='Enter')location.href='landing.html'">
+      <div class="logo-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="2"  y="9" width="4" height="4" rx="1" fill="white" opacity="0.9"/>
+          <rect x="8"  y="6" width="4" height="7" rx="1" fill="white"/>
+          <rect x="14" y="3" width="4" height="10" rx="1" fill="white" opacity="0.7"/>
+          <path d="M4 11 L10 9.5 L16 7" stroke="rgba(255,255,255,0.5)" stroke-width="1" stroke-dasharray="2 2"/>
+        </svg>
+      </div>
+      <span class="logo-text">Proof<span>Chain</span></span>
+    </div>
 
-<div class="card">
-<h2 id="totalDonations">₹0</h2>
-<p>Total Donations</p>
-</div>
+    <nav class="nav" aria-label="Main navigation">
+      <button class="btn btn-ghost" onclick="location.href='landing.html'">Home</button>
+      <button class="btn btn-ghost" onclick="location.href='verify.html'">Verify</button>
+      <button class="btn btn-ghost" onclick="location.href='reports.html'">Reports</button>
+      <button class="btn btn-primary" onclick="location.href='donate.html'" aria-label="Make a donation">
+        Donate
+      </button>
+    </nav>
+  </header>
 
-<div class="card">
-<h2 id="totalTransactions">0</h2>
-<p>Total Transactions</p>
-</div>
+  <!-- ── MAIN ───────────────────────────────────────────────── -->
+  <main id="main-content">
 
-</div>
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-inner">
+        <div class="hero-badge">
+          <span class="badge-dot" aria-hidden="true"></span>
+          Live Dashboard
+        </div>
+        <h2 id="hero-heading">Transparent Donations<br>Powered by Blockchain</h2>
+        <p>Track every rupee. Prove every impact.</p>
+        <button class="btn btn-hero" onclick="location.href='donate.html'" aria-label="Make a donation">
+          Donate Now
+        </button>
+      </div>
+    </section>
 
-<h2>Recent Donations</h2>
+    <div class="page-body">
 
-<div id="recentDonations"></div>
+      <!-- STATS -->
+      <section class="stats-section" aria-labelledby="stats-heading">
+        <div class="section-head">
+          <div>
+            <span class="section-label">Platform Overview</span>
+            <h2 class="section-title" id="stats-heading">Key Statistics</h2>
+          </div>
+        </div>
+        <div id="stats" class="stats-grid" role="list" aria-live="polite" aria-label="Platform statistics">
+          <!-- JS populated — skeleton placeholders -->
+          <div class="stat-card skeleton" style="height:120px;" aria-hidden="true"></div>
+          <div class="stat-card skeleton" style="height:120px;" aria-hidden="true"></div>
+          <div class="stat-card skeleton" style="height:120px;" aria-hidden="true"></div>
+          <div class="stat-card skeleton" style="height:120px;" aria-hidden="true"></div>
+        </div>
+      </section>
 
-<script src="js/dashboard.js"></script>
+      <!-- CAMPAIGNS -->
+      <section class="campaigns-section" aria-labelledby="campaigns-heading">
+        <div class="section-head">
+          <div>
+            <span class="section-label">Causes</span>
+            <h2 class="section-title" id="campaigns-heading">Active Campaigns</h2>
+          </div>
+          <button class="btn btn-outline" onclick="location.href='donate.html'" aria-label="View all campaigns">
+            View All
+          </button>
+        </div>
+        <div id="campaignList" class="campaigns-grid" role="list" aria-live="polite">
+          <div class="campaign-card skeleton" style="height:380px;" aria-hidden="true"></div>
+          <div class="campaign-card skeleton" style="height:380px;" aria-hidden="true"></div>
+          <div class="campaign-card skeleton" style="height:380px;" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- RECENT DONATIONS -->
+      <section class="recent-section" aria-labelledby="recent-heading">
+        <div class="section-head">
+          <div>
+            <span class="section-label">Activity</span>
+            <h2 class="section-title" id="recent-heading">Recent Donations</h2>
+          </div>
+        </div>
+        <div id="recentDonations" class="donations-list" role="list" aria-live="polite">
+          <div class="donation-card skeleton" style="height:72px;" aria-hidden="true"></div>
+          <div class="donation-card skeleton" style="height:72px;" aria-hidden="true"></div>
+          <div class="donation-card skeleton" style="height:72px;" aria-hidden="true"></div>
+        </div>
+      </section>
+
+    </div><!-- /page-body -->
+  </main>
+
+  <!-- ── FOOTER ─────────────────────────────────────────────── -->
+  <footer role="contentinfo">
+    <p>
+      <strong>ProofChain</strong>
+      <span class="footer-dot" aria-hidden="true">●</span>
+      Transparent Donation Network
+      <span class="footer-dot" aria-hidden="true">●</span>
+      © 2026
+    </p>
+  </footer>
+
+  <!-- ── SCRIPTS (logic unchanged) ─────────────────────────── -->
+  <script>
+
+    /* ── LOAD STATS ─────────────────────────────────────────── */
+    async function loadStats() {
+      try {
+        const response = await fetch("http://localhost:5000/api/stats");
+        const data = await response.json();
+
+        document.getElementById("stats").innerHTML = `
+          <div class="stat-card" role="listitem">
+            <div class="stat-icon" aria-hidden="true">💰</div>
+            <div class="stat-value">₹${Number(data.totalDonations).toLocaleString('en-IN')}</div>
+            <div class="stat-label">Total Donations</div>
+            <div class="stat-pill">↑ All time</div>
+          </div>
+          <div class="stat-card" role="listitem">
+            <div class="stat-icon" aria-hidden="true">📊</div>
+            <div class="stat-value">${Number(data.totalTransactions).toLocaleString()}</div>
+            <div class="stat-label">Total Transactions</div>
+            <div class="stat-pill">On-chain verified</div>
+          </div>
+        `;
+      } catch (err) {
+        document.getElementById("stats").innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1">
+            <div class="icon">⚠️</div>
+            <p>Could not load statistics. Please check the server connection.</p>
+          </div>`;
+      }
+    }
+
+    /* ── LOAD CAMPAIGNS ─────────────────────────────────────── */
+    async function loadCampaigns() {
+      try {
+        const response = await fetch("http://localhost:5000/api/campaigns");
+        const campaigns = await response.json();
+        const container = document.getElementById("campaignList");
+        container.innerHTML = "";
+
+        if (!campaigns.length) {
+          container.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>No active campaigns right now.</p></div>`;
+          return;
+        }
+
+        campaigns.forEach(c => {
+          const progress = Math.min(100, Math.floor((c.raised / c.goal) * 100));
+          const card = document.createElement("article");
+          card.className = "campaign-card";
+          card.setAttribute("role", "listitem");
+          card.innerHTML = `
+            <div class="campaign-img-wrap">
+              <img src="images/donantion.jpeg" alt="${c.title} campaign image" loading="lazy" />
+            
+              <span class="campaign-badge">Active</span>
+            </div>
+            <div class="campaign-body">
+              <h3>${c.title}</h3>
+              <p>${c.description}</p>
+              <div class="campaign-meta">
+                <span><span class="label">Goal</span><br/><span class="value">₹${Number(c.goal).toLocaleString('en-IN')}</span></span>
+                <span style="text-align:right"><span class="label">Raised</span><br/><span class="value">₹${Number(c.raised).toLocaleString('en-IN')}</span></span>
+              </div>
+              <div class="progress" role="progressbar" aria-valuenow="${progress}" aria-valuemin="0" aria-valuemax="100" aria-label="${progress}% funded">
+                <div class="progress-bar" style="width:${progress}%"></div>
+              </div>
+              <div class="progress-label">${progress}% funded</div>
+              <button class="btn" onclick="location.href='donate.html?ngo=${c.ngo}'" aria-label="Donate to ${c.title}">
+                Donate to this Campaign
+              </button>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      } catch (err) {
+        document.getElementById("campaignList").innerHTML = `
+          <div class="empty-state"><div class="icon">⚠️</div><p>Could not load campaigns.</p></div>`;
+      }
+    }
+
+    /* ── LOAD RECENT DONATIONS ──────────────────────────────── */
+    async function loadRecent() {
+      try {
+        const response = await fetch("http://localhost:5000/api/recent");
+        const donations = await response.json();
+        const container = document.getElementById("recentDonations");
+        container.innerHTML = "";
+
+        if (!donations.length) {
+          container.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>No recent donations.</p></div>`;
+          return;
+        }
+
+        const emojis = ["💚", "🌱", "✨", "🤝", "💫", "🌍"];
+        donations.forEach((d, i) => {
+          const card = document.createElement("div");
+          card.className = "donation-card";
+          card.setAttribute("role", "listitem");
+          card.innerHTML = `
+            <div class="donation-avatar" aria-hidden="true">${emojis[i % emojis.length]}</div>
+            <div class="donation-info">
+              <div class="donation-amount">₹${Number(d.amount).toLocaleString('en-IN')}</div>
+              <div class="donation-ngo">→ ${d.ngo}</div>
+              <div class="donation-time">${d.timestamp}</div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      } catch (err) {
+        document.getElementById("recentDonations").innerHTML = `
+          <div class="empty-state"><div class="icon">⚠️</div><p>Could not load recent donations.</p></div>`;
+      }
+    }
+
+    loadStats();
+    loadCampaigns();
+    loadRecent();
+  </script>
 
 </body>
-
 </html>

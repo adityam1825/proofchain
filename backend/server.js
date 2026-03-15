@@ -9,11 +9,10 @@ const app = express();
 app.use(cors());
 app.use(bodyParser.json());
 
-// Routes
 app.use("/api", donationRoutes);
 
 const PORT = 5000;
 
 app.listen(PORT, () => {
-  console.log("ProofChain server running on port " + PORT);
+  console.log(`ProofChain server running on port ${PORT}`);
 });

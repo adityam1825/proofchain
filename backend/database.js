@@ -9,16 +9,31 @@ const db = new sqlite3.Database("./database/proofchain.db", (err) => {
 });
 
 db.serialize(() => {
+
+  // Donation table
   db.run(`
-    CREATE TABLE IF NOT EXISTS donations (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      donationId TEXT,
-      amount INTEGER,
-      ngo TEXT,
-      category TEXT,
-      timestamp TEXT
-    )
+  CREATE TABLE IF NOT EXISTS donations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    donationId TEXT,
+    amount INTEGER,
+    ngo TEXT,
+    category TEXT,
+    timestamp TEXT
+  )
   `);
+
+  // Campaign table
+  db.run(`
+  CREATE TABLE IF NOT EXISTS campaigns (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT,
+    description TEXT,
+    goal INTEGER,
+    raised INTEGER DEFAULT 0,
+    ngo TEXT
+  )
+  `);
+
 });
 
 module.exports = db;

@@ -2,6 +2,8 @@ const express = require("express");
 const router = express.Router();
 const db = require("../database");
 
+const { generateBlockchainHash } = require("../blockchain");
+
 
 /* -----------------------------
    Generate Unique Donation ID
@@ -18,8 +20,6 @@ router.post("/donate",(req,res)=>{
 
 const { amount, ngo, category } = req.body;
 
-/* Validation */
-
 if(!amount || !ngo){
 return res.json({
 message:"Invalid donation. Amount and NGO required."
@@ -28,6 +28,17 @@ message:"Invalid donation. Amount and NGO required."
 
 const donationId = generateDonationId();
 const timestamp = new Date().toISOString();
+
+/* Generate Blockchain Proof */
+
+const blockchainHash = generateBlockchainHash({
+donationId,
+amount,
+ngo,
+timestamp
+});
+
+/* Insert Donation */
 
 db.run(
 `INSERT INTO donations (donationId, amount, ngo, category, timestamp)
@@ -39,7 +50,6 @@ ngo.trim(),
 category,
 timestamp
 ],
-
 function(err){
 
 if(err){
@@ -49,18 +59,24 @@ message:"Database error"
 });
 }
 
+/* Update Campaign Raised Amount */
+
+db.run(
+`UPDATE campaigns SET raised = raised + ? WHERE ngo = ?`,
+[Number(amount), ngo]
+);
+
 res.json({
 message:"Donation successful",
 donationId,
 amount:Number(amount),
 ngo,
 category,
-timestamp
+timestamp,
+blockchainHash
 });
 
-}
-
-);
+});
 
 });
 
@@ -75,7 +91,6 @@ const id = req.params.id.trim();
 db.get(
 `SELECT * FROM donations WHERE donationId = ?`,
 [id],
-
 (err,row)=>{
 
 if(err){
@@ -93,9 +108,7 @@ message:"Donation not found"
 
 res.json(row);
 
-}
-
-);
+});
 
 });
 
@@ -122,6 +135,47 @@ res.json({
 totalDonations,
 totalTransactions
 });
+
+});
+
+});
+
+
+/* -----------------------------
+   Campaigns API
+------------------------------*/
+router.get("/campaigns",(req,res)=>{
+
+db.all(`SELECT * FROM campaigns`,[],(err,rows)=>{
+
+if(err){
+return res.status(500).send(err);
+}
+
+res.json(rows);
+
+});
+
+});
+
+
+/* -----------------------------
+   Recent Donations Feed
+------------------------------*/
+router.get("/recent",(req,res)=>{
+
+db.all(
+`SELECT donationId, amount, ngo, timestamp 
+FROM donations 
+ORDER BY id DESC LIMIT 5`,
+[],
+(err,rows)=>{
+
+if(err){
+return res.status(500).send(err);
+}
+
+res.json(rows);
 
 });
 

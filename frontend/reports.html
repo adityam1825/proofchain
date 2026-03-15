@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Impact Reports – ProofChain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:        #1db96e;
+      --green-dark:   #15934f;
+      --green-light:  #f0fdf4;
+      --green-glow:   rgba(29,185,110,0.15);
+      --ink:          #0d1117;
+      --ink-soft:     #1e2630;
+      --muted:        #6b7a8d;
+      --muted-light:  #9aaab8;
+      --surface:      #ffffff;
+      --surface-alt:  #f5f8f6;
+      --border:       #e2e8e4;
+      --radius-sm:    8px;
+      --radius-md:    14px;
+      --radius-lg:    20px;
+      --radius-xl:    28px;
+      --shadow-card:  0 2px 16px rgba(0,0,0,0.07), 0 1px 4px rgba(0,0,0,0.04);
+      --shadow-hover: 0 12px 36px rgba(0,0,0,0.11);
+      --font-display: 'Syne', sans-serif;
+      --font-body:    'DM Sans', sans-serif;
+      --ease:         cubic-bezier(0.4,0,0.2,1);
+      --transition:   0.22s var(--ease);
+      --page-px:      clamp(20px, 5vw, 60px);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--surface-alt);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── SKIP LINK ── */
+    .skip-link {
+      position: absolute; top: -999px; left: 16px;
+      background: var(--green); color: #fff;
+      padding: 8px 16px; border-radius: var(--radius-sm);
+      font-family: var(--font-display); font-weight: 600;
+      z-index: 9999; text-decoration: none;
+      transition: top var(--transition);
+    }
+    .skip-link:focus { top: 16px; }
+
+    /* ── HEADER ── */
+    .header {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 var(--page-px); height: 68px;
+      background: rgba(255,255,255,0.93);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      cursor: pointer; text-decoration: none;
+    }
+    .logo-mark {
+      width: 36px; height: 36px; background: var(--green);
+      border-radius: 10px; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .logo-text {
+      font-family: var(--font-display);
+      font-size: 1.3rem; font-weight: 800;
+      letter-spacing: -0.03em; color: var(--ink);
+    }
+    .logo-text span { color: var(--green); }
+
+    .nav { display: flex; gap: 6px; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-body); font-size: 0.875rem; font-weight: 500;
+      border: none; border-radius: var(--radius-sm);
+      padding: 8px 16px; cursor: pointer;
+      transition: background var(--transition), color var(--transition),
+                  transform var(--transition), box-shadow var(--transition);
+    }
+    .btn:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .btn-ghost { background: transparent; color: var(--muted); }
+    .btn-ghost:hover { background: var(--surface-alt); color: var(--ink); }
+    .btn-primary { background: var(--green); color: #fff; box-shadow: 0 2px 8px rgba(29,185,110,0.3); }
+    .btn-primary:hover { background: var(--green-dark); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(29,185,110,0.4); }
+    .btn-primary:active { transform: translateY(0); }
+
+    /* ── PAGE HERO STRIP ── */
+    .page-hero {
+      background: linear-gradient(135deg, #0f7a44 0%, var(--green) 55%, #3de891 100%);
+      padding: clamp(44px, 7vw, 72px) var(--page-px);
+      position: relative; overflow: hidden;
+    }
+    .page-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+    .page-hero-inner {
+      position: relative; z-index: 1;
+      max-width: 680px;
+    }
+    .page-label {
+      display: inline-block;
+      font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(255,255,255,0.75); margin-bottom: 10px;
+    }
+    .page-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800; letter-spacing: -0.04em;
+      color: #fff; line-height: 1.1; margin-bottom: 12px;
+    }
+    .page-desc {
+      font-size: 1rem; color: rgba(255,255,255,0.8);
+      font-weight: 300; line-height: 1.65; max-width: 520px;
+    }
+
+    /* ── SUMMARY BAR ── */
+    .summary-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 var(--page-px);
+    }
+    .summary-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; gap: 0; overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .summary-inner::-webkit-scrollbar { display: none; }
+
+    .summary-stat {
+      display: flex; flex-direction: column; gap: 2px;
+      padding: 18px 32px 18px 0;
+      border-right: 1px solid var(--border);
+      min-width: 140px; flex-shrink: 0;
+    }
+    .summary-stat:first-child { padding-left: 0; }
+    .summary-stat:last-child { border-right: none; }
+
+    .ss-value {
+      font-family: var(--font-display);
+      font-size: 1.4rem; font-weight: 800;
+      letter-spacing: -0.03em; color: var(--ink); line-height: 1;
+    }
+    .ss-label {
+      font-size: 0.72rem; color: var(--muted-light);
+      font-weight: 400; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+
+    /* ── MAIN CONTENT ── */
+    main {
+      flex: 1;
+      max-width: 1200px; margin: 0 auto; width: 100%;
+      padding: clamp(32px, 5vw, 56px) var(--page-px) clamp(48px, 7vw, 80px);
+    }
+
+    /* ── SECTION HEAD ── */
+    .section-head {
+      display: flex; align-items: baseline;
+      justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 24px;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.1rem, 2vw, 1.4rem);
+      font-weight: 800; letter-spacing: -0.03em; color: var(--ink);
+    }
+    .section-count {
+      font-size: 0.8rem; color: var(--muted);
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 3px 10px; border-radius: 99px;
+    }
+
+    /* ── GRID ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 22px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex; flex-direction: column;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .card:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); }
+
+    /* image */
+    .card-img-wrap {
+      position: relative; height: 196px; overflow: hidden; flex-shrink: 0;
+    }
+    .card-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.45s var(--ease);
+    }
+    .card:hover .card-img-wrap img { transform: scale(1.05); }
+
+    /* category badge */
+    .card-badge {
+      position: absolute; top: 14px; left: 14px;
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(0,0,0,0.52); backdrop-filter: blur(8px);
+      color: #fff; font-size: 0.68rem; font-weight: 700;
+      letter-spacing: 0.07em; text-transform: uppercase;
+      padding: 4px 11px; border-radius: 99px;
+    }
+
+    /* verified chip */
+    .card-verified {
+      position: absolute; top: 14px; right: 14px;
+      background: var(--green); color: #fff;
+      font-size: 0.65rem; font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 3px 9px; border-radius: 99px;
+      display: flex; align-items: center; gap: 4px;
+    }
+
+    /* card body */
+    .card-body {
+      padding: 22px 22px 24px;
+      display: flex; flex-direction: column; flex: 1;
+    }
+
+    .card-location {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 0.75rem; color: var(--muted);
+      margin-bottom: 10px; font-weight: 400;
+    }
+    .card-location span { font-size: 0.8rem; }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem; font-weight: 800;
+      letter-spacing: -0.02em; color: var(--ink);
+      margin-bottom: 18px; line-height: 1.25;
+    }
+
+    /* stats list */
+    .stats-list {
+      list-style: none;
+      display: flex; flex-direction: column; gap: 10px;
+      flex: 1;
+    }
+
+    .stat-row {
+      display: flex; align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .stat-icon-wrap {
+      width: 32px; height: 32px; flex-shrink: 0;
+      display: grid; place-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 1rem; line-height: 1;
+    }
+
+    .stat-text { flex: 1; min-width: 0; }
+    .stat-label {
+      font-size: 0.7rem; color: var(--muted-light);
+      font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em;
+      line-height: 1;
+    }
+    .stat-value {
+      font-size: 0.88rem; font-weight: 600; color: var(--ink);
+      margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .stat-value.highlight {
+      font-family: var(--font-display);
+      font-size: 1rem; font-weight: 800;
+      letter-spacing: -0.02em; color: var(--green-dark);
+    }
+
+    /* card footer */
+    .card-footer {
+      margin-top: 18px; padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .card-hash {
+      font-family: 'Courier New', monospace;
+      font-size: 0.68rem; color: var(--muted-light);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      max-width: 150px;
+    }
+
+    .btn-sm {
+      font-size: 0.75rem; padding: 6px 14px;
+      border-radius: 99px; font-weight: 600;
+      background: var(--green-light); color: var(--green-dark);
+      border: 1px solid rgba(29,185,110,0.25);
+      transition: background var(--transition), transform var(--transition);
+    }
+    .btn-sm:hover { background: #d1fae5; transform: translateY(-1px); }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center; padding: 26px 20px;
+      background: var(--ink); color: rgba(255,255,255,0.4);
+      font-size: 0.82rem;
+    }
+    footer strong { color: rgba(255,255,255,0.72); font-weight: 500; }
+    .footer-dot { color: var(--green); margin: 0 8px; }
+
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+    /* fade-up on load */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .card {
+      animation: fadeUp 0.4s ease both;
+    }
+    .card:nth-child(1) { animation-delay: 0.05s; }
+    .card:nth-child(2) { animation-delay: 0.12s; }
+    .card:nth-child(3) { animation-delay: 0.19s; }
+    .card:nth-child(4) { animation-delay: 0.26s; }
+
+    @media (max-width: 500px) {
+      .nav .btn-ghost { display: none; }
+      .summary-stat { padding: 16px 20px 16px 0; min-width: 110px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- ── HEADER ── -->
+  <header class="header" role="banner">
+    <div class="logo" onclick="location.href='index.html'" role="link" tabindex="0"
+         aria-label="ProofChain home" onkeydown="if(event.key==='Enter')location.href='index.html'">
+      <div class="logo-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="2"  y="9"  width="4"  height="4"  rx="1" fill="white" opacity="0.9"/>
+          <rect x="8"  y="6"  width="4"  height="7"  rx="1" fill="white"/>
+          <rect x="14" y="3"  width="4"  height="10" rx="1" fill="white" opacity="0.7"/>
+          <path d="M4 11 L10 9.5 L16 7" stroke="rgba(255,255,255,0.5)" stroke-width="1" stroke-dasharray="2 2"/>
+        </svg>
+      </div>
+      <span class="logo-text">Proof<span>Chain</span></span>
+    </div>
+
+    <nav class="nav" aria-label="Main navigation">
+      <button class="btn btn-ghost" onclick="location.href='index.html'">Dashboard</button>
+      <button class="btn btn-ghost" onclick="location.href='verify.html'">Verify</button>
+      <button class="btn btn-primary" onclick="location.href='donate.html'" aria-label="Make a donation">Donate</button>
+    </nav>
+  </header>
+
+  <!-- ── PAGE HERO ── -->
+  <section class="page-hero" aria-labelledby="page-title">
+    <div class="page-hero-inner">
+      <span class="page-label">Transparency in Action</span>
+      <h1 class="page-title" id="page-title">Impact Reports</h1>
+      <p class="page-desc">Every campaign. Every rupee. Every life changed — verified on-chain and open to the world.</p>
+    </div>
+  </section>
+
+  <!-- ── SUMMARY BAR ── -->
+  <div class="summary-bar" role="region" aria-label="Overall impact summary">
+    <div class="summary-inner">
+      <div class="summary-stat">
+        <span class="ss-value">4</span>
+        <span class="ss-label">Active Campaigns</span>
+      </div>
+      <div class="summary-stat">
+        <span class="ss-value">205</span>
+        <span class="ss-label">Lives Impacted</span>
+      </div>
+      <div class="summary-stat">
+        <span class="ss-value">100%</span>
+        <span class="ss-label">On-Chain Verified</span>
+      </div>
+      <div class="summary-stat">
+        <span class="ss-value">4</span>
+        <span class="ss-label">States Covered</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MAIN ── -->
+  <main id="main-content">
+
+    <div class="section-head">
+      <h2 class="section-title">All Campaigns</h2>
+      <span class="section-count">4 reports</span>
+    </div>
+
+    <div class="grid" role="list" aria-label="Impact report cards">
+
+      <!-- Education -->
+      <article class="card" role="listitem" aria-labelledby="card-title-1">
+        <div class="card-img-wrap">
+          <img src="images/education.jpeg" alt="Students in Hyderabad receiving educational supplies" loading="lazy" />
+          <span class="card-badge">📚 Education</span>
+          <span class="card-verified" aria-label="Blockchain verified">✔ Verified</span>
+        </div>
+        <div class="card-body">
+          <div class="card-location">
+            <span aria-hidden="true">📍</span> Hyderabad, Telangana
+          </div>
+          <h3 class="card-title" id="card-title-1">Education Campaign</h3>
+          <ul class="stats-list" aria-label="Campaign statistics">
+            <li class="stat-row">
+              <div class="stat-icon-wrap" aria-hidden="true">👨‍🎓</div>
+              <div class="stat-text">
+                <div class="stat-label">Students Supported</div>
+                <div class="stat-value highlight">20</div>
+              </div>
+            </li>
+            <li class="stat-row">
+              <div class="stat-icon-wrap" aria-hidden="true">📦</div>
+              <div class="stat-text">
+                <div class="stat-label">Supplies Distributed</div>
+                <div class="stat-value">Books + Uniforms</div>
+              </div>
+            </li>
+          </ul>
+          <div class="card-footer">
+            <span class="card-hash" title="Blockchain hash">0xef3a…c91b</span>
+            <button class="btn btn-sm" onclick="location.href='verify.html'" aria-label="Verify Education Campaign on blockchain">Verify →</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Medical -->
+      <article class="card" role="listitem" aria-labelledby="card-title-2">
+        <div class="card-img-wrap">
+          <img src="images/medical.jpeg" alt="Patients receiving medical care at a rural health center" loading="lazy" />
+          <span class="card-badge">🏥 Medical</span>
+          <span class="card-verified" aria-label="Blockchain verified">✔ Verified</span>
+        </div>
+        <div class="card-body">
+          <div class="card-location">
+            <span aria-hidden="true">📍</span> Rural Health Center, Rajasthan
+          </div>
+          <h3 class="card-title" id="card-title-2">Medical Assistance</h3>
+          <ul class="stats-list" aria-label="Campaign statistics">
+            <li class="stat-row">
+              <div class="stat-icon-wrap" aria-hidden="true">💊</div>
+              <div class="stat-text">
+                <div class="stat-label">Patients Treated</div>
+                <div class="stat-value highlight">50</div>
+              </div>
+            </li>
+            <li class="stat-row">
+              <div class="stat-icon-wrap" aria-hidden="true">🧴</div>
+              <div class="stat-text">
+                <div class="stat-label">Aid Provided</div>
+                <div class="stat-value">Medicines + Checkups</div>
+              </div>
+            </li>
+          </ul>
+          <div class="card-footer">
+            <span class="card-hash" title="Blockchain hash">0x8d2f…44ac</span>
+            <button class="btn btn-sm" onclick="location.href='verify.html'" aria-label="Verify Medical Assistance on blockchain">Verify →</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Disaster -->
+      <article class="card" role="listitem" aria-labelledby="card-title-3">
+        <div class="card-img-wrap">
+          <img src="images/disaster.jpeg" alt="Food kits being distributed in the Assam flood relief area" loading="lazy" />
+          <span class="card-badge">🆘 Disaster Relief</span>
+          <span class="card-verified" aria-label="Blockchain verified">✔ Verified</span>
+        </div>
+        <div class="card-body">
+          <div class="card-location">
+            <span aria-hidden="true">📍</span> Assam Flood Area
+          </div>
+          <h3 class="card-title" id="card-title-3">Disaster Relief</h3>
+          <ul class="stats-list" aria-label="Campaign statistics">
+            <li class="stat-row">
+              <div class="stat-icon-wrap" aria-hidden="true">🍲</div>
+              <div class="stat-text">
+                <div class="stat-label">Food Kits Distributed</div>
+                <div class="stat-value highlight">120</div>
+              </div>
+            </li>
+            <li class="stat-row">
+              <div class="stat-icon-wrap" aria-hidden="true">👨‍👩‍👧</div>
+              <div class="stat-text">
+                <div class="stat-label">Beneficiaries</div>
+                <div class="stat-value">Families Supported</div>
+              </div>
+            </li>
+          </ul>
+          <div class="card-footer">
+            <span class="card-hash" title="Blockchain hash">0x1c7e…b30d</span>
+            <button class="btn btn-sm" onclick="location.href='verify.html'" aria-label="Verify Disaster Relief on blockchain">Verify →</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Animal Rescue -->
+      <article class="card" role="listitem" aria-labelledby="card-title-4">
+        <div class="card-img-wrap">
+          <img src="images/animal.jpeg" alt="Animals being rescued and treated in Karnataka" loading="lazy" />
+          <span class="card-badge">🐾 Animal Rescue</span>
+          <span class="card-verified" aria-label="Blockchain verified">✔ Verified</span>
+        </div>
+        <div class="card-body">
+          <div class="card-location">
+            <span aria-hidden="true">📍</span> Karnataka
+          </div>
+          <h3 class="card-title" id="card-title-4">Animal Rescue</h3>
+          <ul class="stats-list" aria-label="Campaign statistics">
+            <li class="stat-row">
+              <div class="stat-icon-wrap" aria-hidden="true">🐾</div>
+              <div class="stat-text">
+                <div class="stat-label">Animals Rescued</div>
+                <div class="stat-value highlight">15</div>
+              </div>
+            </li>
+            <li class="stat-row">
+              <div class="stat-icon-wrap" aria-hidden="true">🏥</div>
+              <div class="stat-text">
+                <div class="stat-label">Treatment Provided</div>
+                <div class="stat-value">Medical + Rehabilitation</div>
+              </div>
+            </li>
+          </ul>
+          <div class="card-footer">
+            <span class="card-hash" title="Blockchain hash">0x99fa…218e</span>
+            <button class="btn btn-sm" onclick="location.href='verify.html'" aria-label="Verify Animal Rescue on blockchain">Verify →</button>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </main>
+
+  <!-- ── FOOTER ── -->
+  <footer role="contentinfo">
+    <p>
+      <strong>ProofChain</strong>
+      <span class="footer-dot" aria-hidden="true">●</span>
+      Transparent Donation Network
+      <span class="footer-dot" aria-hidden="true">●</span>
+      © 2026
+    </p>
+  </footer>
+
+</body>
+</html>
