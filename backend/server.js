@@ -11,7 +11,7 @@ app.use(bodyParser.json());
 
 app.use("/api", donationRoutes);
 
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
   console.log(`ProofChain server running on port ${PORT}`);
